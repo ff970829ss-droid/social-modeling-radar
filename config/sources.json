@@ -5,7 +5,8 @@
       "name": "阿里云天池",
       "enabled": true,
       "list_page_url": "https://tianchi.aliyun.com/competition/algorithmList",
-      "api_url": "",
+      "api_url": ""api_url": "https://tianchi.aliyun.com/v3/proxy/competition/api/race/page?visualTab=2&raceName=&pageNum=1&isActive=",
+",
       "method": "GET",
       "headers": {
         "Referer": "https://tianchi.aliyun.com/competition/algorithmList"
