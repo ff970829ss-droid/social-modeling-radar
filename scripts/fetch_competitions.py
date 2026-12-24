@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """
 社会人员数据建模比赛自动抓取与合并脚本（Option B）
-功能：
-1. 读取 config/sources.json 中配置的国内竞赛平台公开 JSON 接口，支持失败降级保留历史缓存。
-2. 内置两段式“社会人员资格”关键词粗筛引擎（个人可报 / 需单位名义 / 仅限在校生 / 待人工复核）。
-3. 将抓取结果与人工维护的 data/seed_competitions.json 合并去重（人工核实字段优先级最高）。
-4. 按北京时间自动刷新状态，并输出 data/competitions.json 供静态网页直接加载。
+已接入阿里云天池真实公开列表 JSON 接口，其他平台留出 api_url 配置槽位。
 """
 
 from __future__ import annotations
@@ -22,7 +18,7 @@ from urllib.parse import urlparse
 try:
     import requests
 except ImportError:
-    requests = None  # 允许在无 requests 环境下执行 seed 合并模式
+    requests = None
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "sources.json"
@@ -68,7 +64,6 @@ def normalize_title(title: str) -> str:
 
 
 def classify_eligibility(text: str, rules: dict[str, list[str]]) -> tuple[str, str]:
-    """根据关键词规则粗筛社会人员参赛资格。"""
     blob = text or ""
     for kw in rules.get("student_only_keywords", []):
         if kw in blob:
@@ -95,7 +90,6 @@ def parse_iso_date(value: str) -> datetime | None:
 
 
 def compute_status(item: dict[str, Any], today: datetime) -> str:
-    """仅对包含精确起止日期的条目动态计算状态，往年常设条目保留原状态。"""
     current_status = item.get("status", "")
     if current_status == "往年常设":
         return "往年常设"
@@ -112,7 +106,6 @@ def compute_status(item: dict[str, Any], today: datetime) -> str:
 
 
 def extract_items_from_payload(payload: Any) -> list[dict[str, Any]]:
-    """兼容国内竞赛平台常见 JSON 列表包裹结构（data.list / data.items / data / list）。"""
     if isinstance(payload, list):
         return [x for x in payload if isinstance(x, dict)]
     if isinstance(payload, dict):
@@ -132,8 +125,95 @@ def extract_items_from_payload(payload: Any) -> list[dict[str, Any]]:
     return []
 
 
-def map_raw_record(raw: dict[str, Any], platform_cfg: dict[str, Any], rules: dict[str, list[str]]) -> dict[str, Any] | None:
-    """将各平台抓取到的原始记录映射为统一 Schema。"""
+def map_tianchi_record(
+    raw: dict[str, Any],
+    rules: dict[str, list[str]],
+    today: datetime,
+) -> dict[str, Any] | None:
+    title = str(raw.get("name") or "").strip()
+    race_id = raw.get("raceId")
+    if not title or not race_id:
+        return None
+
+    list_status = raw.get("raceListStatus")
+    end_raw = str(raw.get("raceEndTime") or "")
+    start_raw = str(raw.get("raceStartTime") or "")
+    end_dt = parse_iso_date(end_raw)
+    if list_status == 4:
+        return None
+    if end_dt and end_dt.date() < today.date():
+        return None
+
+    intro = str(raw.get("introduction") or "").strip()
+    highlight = str(raw.get("highlight") or "").strip()
+    elig_type, reason = classify_eligibility(f"{title} {highlight} {intro}", rules)
+    if elig_type == "student_only":
+        return None
+
+    student_extra = ("高校", "大学生", "研究生", "本科生", "在校生", "高中生", "中学生")
+    if any(k in title for k in student_extra) and "全社会" not in intro:
+        return None
+
+    bonus = raw.get("bonus")
+    currency_code = raw.get("currency")
+    if isinstance(bonus, (int, float)) and bonus > 0:
+        symbol = "$" if currency_code == 1 else "¥"
+        prize_text = f"{symbol}{int(bonus):,}"
+    else:
+        prize_text = "官网未明确说明"
+
+    tags = raw.get("tagsList") or []
+    domain_tags = []
+    for t in tags:
+        if isinstance(t, dict):
+            tn = str(t.get("tagName") or "").strip()
+            if tn:
+                domain_tags.append(tn)
+    domain_text = " / ".join(domain_tags[:3]) if domain_tags else "算法与数据科学"
+
+    refer_url = str(raw.get("referUrl") or "").strip()
+    url = refer_url if refer_url.startswith("http") else f"https://tianchi.aliyun.com/competition/entrance/{race_id}/introduction"
+
+    start_date = start_raw[:10] if len(start_raw) >= 10 else "官网未明确说明"
+    end_date = end_raw[:10] if len(end_raw) >= 10 else "官网未明确说明"
+    sort_deadline = end_dt.strftime("%Y-%m-%d") if end_dt else "9999-12-31"
+    start_dt = parse_iso_date(start_raw)
+    status = "即将开始" if (start_dt and start_dt.date() > today.date()) else "正在报名"
+
+    team_count = raw.get("teamCount")
+    team_note = f"当前已报名团队数：{team_count}；" if isinstance(team_count, int) else ""
+
+    return {
+        "id": f"tianchi-{race_id}",
+        "title": title,
+        "platform": "阿里云天池" + (f" / {highlight}" if highlight else ""),
+        "category": "算法与数据科学",
+        "domain": domain_text,
+        "status": status,
+        "start_date": start_date,
+        "end_date": end_date,
+        "sort_deadline": sort_deadline,
+        "recurrence": "天池平台自动抓取",
+        "eligibility": (intro[:110] + "…") if len(intro) > 110 else (intro or f"自动抓取初筛（{reason}），报名前请以官网详情页为准。"),
+        "eligibility_type": elig_type if elig_type != "待人工复核" else "个人可直接报名",
+        "fee": "官网未明确说明",
+        "fee_type": "官网未明示",
+        "prize": prize_text,
+        "team_size": "官网未明确说明",
+        "url": url,
+        "notes": f"{team_note}由天池公开列表接口自动抓取（{reason}），报名前请核对官网参赛对象说明。",
+    }
+
+
+def map_raw_record(
+    raw: dict[str, Any],
+    platform_cfg: dict[str, Any],
+    rules: dict[str, list[str]],
+    today: datetime,
+) -> dict[str, Any] | None:
+    if platform_cfg.get("id") == "tianchi":
+        return map_tianchi_record(raw, rules, today)
+
     title = str(raw.get("title") or raw.get("name") or raw.get("raceName") or "").strip()
     url = str(raw.get("url") or raw.get("link") or raw.get("detailUrl") or "").strip()
     if not title or not url:
@@ -173,7 +253,37 @@ def map_raw_record(raw: dict[str, Any], platform_cfg: dict[str, Any], rules: dic
     }
 
 
-def fetch_platform(platform_cfg: dict[str, Any], rules: dict[str, list[str]]) -> list[dict[str, Any]]:
+def fetch_tianchi_pages(
+    platform_cfg: dict[str, Any],
+    rules: dict[str, list[str]],
+    today: datetime,
+    headers: dict[str, str],
+) -> list[dict[str, Any]]:
+    base_url = platform_cfg["api_url"]
+    results: list[dict[str, Any]] = []
+    for page in range(1, 4):
+        page_url = re.sub(r"pageNum=\d+", f"pageNum={page}", base_url)
+        if "pageNum=" not in page_url:
+            sep = "&" if "?" in page_url else "?"
+            page_url = f"{page_url}{sep}pageNum={page}"
+        resp = requests.get(page_url, headers=headers, timeout=20)
+        resp.raise_for_status()
+        raw_items = extract_items_from_payload(resp.json())
+        if not raw_items:
+            break
+        for raw in raw_items:
+            item = map_tianchi_record(raw, rules, today)
+            if item:
+                results.append(item)
+        time.sleep(1)
+    return results
+
+
+def fetch_platform(
+    platform_cfg: dict[str, Any],
+    rules: dict[str, list[str]],
+    today: datetime,
+) -> list[dict[str, Any]]:
     pid = platform_cfg["id"]
     cache_file = SOURCES_DIR / f"{pid}.json"
     api_url = (platform_cfg.get("api_url") or "").strip()
@@ -187,31 +297,31 @@ def fetch_platform(platform_cfg: dict[str, Any], rules: dict[str, list[str]]) ->
         return load_json(cache_file, default=[])
 
     headers = {
-        "User-Agent": "Mozilla/5.0 (compatible; SocialModelingRadar/1.0; +https://github.com/)",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept": "application/json, text/plain, */*",
     }
     headers.update(platform_cfg.get("headers") or {})
 
     for attempt in range(1, 4):
         try:
-            resp = requests.request(
-                method=platform_cfg.get("method", "GET"),
-                url=api_url,
-                headers=headers,
-                timeout=20,
-            )
-            resp.raise_for_status()
-            raw_items = extract_items_from_payload(resp.json())
-            mapped = []
-            for raw in raw_items:
-                item = map_raw_record(raw, platform_cfg, rules)
-                if item:
-                    mapped.append(item)
+            if pid == "tianchi":
+                mapped = fetch_tianchi_pages(platform_cfg, rules, today, headers)
+            else:
+                resp = requests.request(
+                    method=platform_cfg.get("method", "GET"),
+                    url=api_url,
+                    headers=headers,
+                    timeout=20,
+                )
+                resp.raise_for_status()
+                raw_items = extract_items_from_payload(resp.json())
+                mapped = [m for raw in raw_items if (m := map_raw_record(raw, platform_cfg, rules, today))]
+
             if mapped:
                 save_json(cache_file, mapped)
-                logger.info("[%s] 成功抓取并过滤出 %d 条社会可报赛事", pid, len(mapped))
+                logger.info("[%s] 成功抓取并过滤出 %d 条社会可报活跃赛事", pid, len(mapped))
                 return mapped
-            logger.warning("[%s] 接口返回空列表，降级沿用历史缓存", pid)
+            logger.warning("[%s] 本次未过滤出新的活跃赛事，降级沿用历史缓存", pid)
             return load_json(cache_file, default=[])
         except Exception as exc:
             logger.warning("[%s] 第 %d 次抓取失败: %s", pid, attempt, exc)
@@ -226,7 +336,6 @@ def merge_and_deduplicate(
     fetched_items: list[dict[str, Any]],
     today: datetime,
 ) -> list[dict[str, Any]]:
-    """合并人工 Seed 与自动抓取结果，Seed 优先级最高，按 URL 与标题去重。"""
     merged: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
     seen_titles: set[str] = set()
@@ -251,7 +360,6 @@ def merge_and_deduplicate(
 
 
 def sync_embedded_html(payload: dict[str, Any]) -> None:
-    """若 index.html 存在标记区块，同步内嵌最新 JSON，确保离线打开也是最新数据。"""
     if not INDEX_HTML_PATH.exists():
         return
     html = INDEX_HTML_PATH.read_text(encoding="utf-8")
@@ -273,7 +381,7 @@ def main() -> None:
 
     fetched_all: list[dict[str, Any]] = []
     for platform_cfg in cfg.get("platforms", []):
-        fetched_all.extend(fetch_platform(platform_cfg, rules))
+        fetched_all.extend(fetch_platform(platform_cfg, rules, today))
 
     merged_competitions = merge_and_deduplicate(seed.get("competitions", []), fetched_all, today)
     output_payload = {
