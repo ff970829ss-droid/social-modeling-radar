@@ -1,0 +1,40 @@
+name: Update Social Modeling Competitions
+
+on:
+  schedule:
+    # 北京时间每天 07:17 运行（避开整点/半点 GitHub Actions 调度高峰）
+    - cron: '17 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run competition fetcher & merger
+        run: python scripts/fetch_competitions.py
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/competitions.json data/sources/ index.html
+          if git diff --staged --quiet; then
+            echo "No competition updates detected."
+          else
+            git commit -m "chore: auto-update competitions $(date -u +'%Y-%m-%d')"
+            git push
+          fi

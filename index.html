@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>社会人员数据建模比赛雷达 · 国内中文赛事聚合</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: var(--surface-soft); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Main spacing */
+    main { padding-top: 20px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .kpi-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .kpi-card.active { border-color: var(--primary); background: var(--primary-soft); }
+
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .kpi-value.green { color: var(--green); }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.blue { color: var(--primary); }
+
+    /* Filter panel */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .select-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .filter-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select:focus { border-color: var(--primary); }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-sm {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover { background: var(--surface-soft); color: var(--text); }
+    .btn-sm.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    /* Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover { border-color: var(--border-strong); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .badge-open { background: var(--green-soft); color: var(--green); }
+    .badge-upcoming { background: var(--amber-soft); color: var(--amber); }
+    .badge-annual { background: var(--surface-soft); color: var(--text-secondary); }
+    .badge-cat { background: var(--primary-soft); color: var(--primary); }
+    .badge-math { background: var(--purple-soft); color: var(--purple); }
+    .badge-unit { background: var(--rose-soft); color: var(--rose); }
+    .badge-personal { background: #f0fdf4; color: #15803d; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .card-meta-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .info-item.full { grid-column: 1 / -1; }
+    .info-label { font-size: 11px; color: var(--text-muted); }
+    .info-val { color: var(--text); font-weight: 500; word-break: break-word; }
+
+    .card-section {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .card-section strong { color: var(--text); font-weight: 600; }
+
+    .card-note-box {
+      background: #fffbeb;
+      border-left: 3px solid #f59e0b;
+      padding: 7px 10px;
+      border-radius: 0 6px 6px 0;
+      font-size: 12px;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .user-memo-bar {
+      background: var(--primary-soft);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--primary-hover);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-footer-left {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease;
+    }
+
+    .btn-link:hover { background: var(--primary-hover); text-decoration: none; }
+
+    .fav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .fav-btn.saved {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    /* Excluded table */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .panel-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
+
+    .excluded-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .excluded-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .excluded-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .excluded-reason { font-size: 12.5px; color: var(--rose); }
+    .excluded-link { font-size: 12px; }
+
+    /* Guide tab */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin-top: 8px;
+      white-space: pre;
+    }
+
+    .step-list {
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .modal-textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .cards-grid, .excluded-list, .guide-grid { grid-template-columns: 1fr; }
+      .select-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 480px) {
+      .select-row { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .brand-title { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-title"><span class="brand-dot"></span>社会人员数据建模比赛雷达</div>
+        <div class="brand-sub" id="meta-line">国内中文平台 · 核实基准日 2026-12-24</div>
+      </div>
+      <nav class="nav-tabs" aria-label="主视图切换">
+        <button type="button" class="tab-btn active" data-tab="list">
+          赛事列表 <span class="tab-count" id="tab-count-list">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="excluded">
+          避坑清单 <span class="tab-count" id="tab-count-excluded">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="guide">
+          自动更新部署
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- View 1: Competition List -->
+    <section id="view-list">
+      <div class="kpi-grid">
+        <button type="button" class="kpi-card" data-kpi="正在报名">
+          <div class="kpi-label">正在报名</div>
+          <div class="kpi-value green" id="kpi-open">0</div>
+        </button>
+        <button type="button" class="kpi-card" data-kpi="即将开始">
+          <div class="kpi-label">即将开始 / 滚动</div>
+          <div class="kpi-value amber" id="kpi-upcoming">0</div>
+        </button>
+        <button type="button" class="kpi-card" data-kpi="往年常设">
+          <div class="kpi-label">往年常设经典赛</div>
+          <div class="kpi-value" id="kpi-annual">0</div>
+        </button>
+        <button type="button" class="kpi-card" data-kpi="favorites">
+          <div class="kpi-label">我的收藏</div>
+          <div class="kpi-value blue" id="kpi-fav">0</div>
+        </button>
+      </div>
+
+      <div class="filter-panel">
+        <div class="search-row">
+          <input type="search" id="search-input" class="search-input" placeholder="搜索赛事名称、平台（天池/和鲸/认证杯）、领域、奖金或参赛要求...">
+          <div class="pill-group" id="status-pills">
+            <button type="button" class="pill-btn active" data-status="全部">全部</button>
+            <button type="button" class="pill-btn" data-status="正在报名">正在报名</button>
+            <button type="button" class="pill-btn" data-status="即将开始">即将开始</button>
+            <button type="button" class="pill-btn" data-status="往年常设">往年常设</button>
+          </div>
+        </div>
+
+        <div class="select-row">
+          <select id="filter-category" class="filter-select" aria-label="按类别筛选">
+            <option value="全部">全部类别（算法+数模）</option>
+            <option value="算法与数据科学">算法与数据科学</option>
+            <option value="传统数学建模">传统数学建模</option>
+          </select>
+          <select id="filter-eligibility" class="filter-select" aria-label="按身份门槛筛选">
+            <option value="全部">全部身份门槛</option>
+            <option value="个人可直接报名">个人可直接报名</option>
+            <option value="需单位/企业名义">需单位/企业名义</option>
+          </select>
+          <select id="filter-fee" class="filter-select" aria-label="按费用筛选">
+            <option value="全部">全部报名费用</option>
+            <option value="明确免费">明确免费</option>
+            <option value="收费赛事">收费赛事</option>
+            <option value="官网未明示">官网未明示</option>
+          </select>
+          <select id="filter-domain" class="filter-select" aria-label="按领域筛选">
+            <option value="全部">全部所属领域</option>
+          </select>
+          <select id="sort-by" class="filter-select" aria-label="排序方式">
+            <option value="status">排序：状态优先</option>
+            <option value="deadline">排序：截止时间由近到远</option>
+            <option value="platform">排序：按平台分组</option>
+          </select>
+        </div>
+
+        <div class="toolbar-row">
+          <span id="result-summary">共 0 项赛事</span>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-sm" id="btn-only-fav">仅看收藏</button>
+            <button type="button" class="btn-sm" id="btn-reset">重置筛选</button>
+            <button type="button" class="btn-sm" id="btn-import-json">导入 JSON</button>
+            <button type="button" class="btn-sm" id="btn-export-csv">导出 CSV</button>
+            <button type="button" class="btn-sm" id="btn-export-fav">备份收藏</button>
+            <input type="file" id="file-json-input" accept=".json,application/json" class="hidden">
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="cards-container"></div>
+    </section>
+
+    <!-- View 2: Student-Only Exclusion List -->
+    <section id="view-excluded" class="hidden">
+      <div class="panel-card">
+        <div class="panel-title">仅限在校生 / 非社会开放赛事避坑清单</div>
+        <div class="panel-desc">以下常见国内数学建模与数据竞赛均经官网或官方通知核实，仅面向在校学生（或仅限高校教师），社会人员/在职人士不可参赛，避免误报缴费。</div>
+        <div class="search-row" style="margin-bottom: 12px;">
+          <input type="search" id="excluded-search" class="search-input" placeholder="筛选避坑赛事（如：泰迪杯、国赛、五一、MathorCup）...">
+        </div>
+        <div class="excluded-list" id="excluded-container"></div>
+      </div>
+    </section>
+
+    <!-- View 3: Automated Deployment Guide -->
+    <section id="view-guide" class="hidden">
+      <div class="guide-grid">
+        <div class="panel-card">
+          <div class="panel-title">GitHub Actions 自动抓取架构（方案 B）</div>
+          <div class="panel-desc">配套项目包内置 Python 抓取器、资格过滤引擎与每日定时工作流，零服务器成本即可实现自动更新。</div>
+          <ol class="step-list">
+            <li>将项目包解压并推送到你的 GitHub 仓库（如 <code>social-modeling-radar</code>）。</li>
+            <li>在仓库 <strong>Settings → Pages</strong> 启用静态托管（<code>main</code> 分支根目录），或直接导入 Vercel / Netlify。</li>
+            <li>在 <strong>Settings → Actions → General</strong> 开启 <code>Read and write permissions</code>，每天北京时间 07:17 自动运行更新。</li>
+            <li>网页部署后自动读取同目录 <code>./data/competitions.json</code>；本地双击离线打开时无缝回退至内嵌数据。</li>
+          </ol>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">接入各平台公开 JSON 接口方法</div>
+          <div class="panel-desc">国内竞赛平台（天池、DataFountain、和鲸、讯飞、AI Studio）接口会不定期调整，脚本采用配置化接入 + 失败降级保留历史缓存。</div>
+          <ol class="step-list">
+            <li>用浏览器打开目标平台竞赛列表页，按 <code>F12 → Network → Fetch/XHR</code> 找到列表 JSON 请求地址。</li>
+            <li>将 URL 粘贴到 <code>config/sources.json</code> 对应平台的 <code>api_url</code> 字段。</li>
+            <li>脚本会自动用正/负向关键词剔除“仅限在校生”的赛事，并与 <code>data/seed_competitions.json</code> 去重合并。</li>
+          </ol>
+          <div class="code-block">pip install -r requirements.txt
+python scripts/fetch_competitions.py</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Memo Modal -->
+  <div class="modal-backdrop" id="memo-modal" role="dialog" aria-modal="true" aria-labelledby="memo-modal-title">
+    <div class="modal">
+      <div class="modal-title" id="memo-modal-title">个人备忘与进度</div>
+      <div class="modal-field">
+        <label for="memo-stage">当前进度</label>
+        <select id="memo-stage" class="filter-select">
+          <option value="">未标记</option>
+          <option value="关注中">关注中</option>
+          <option value="组队中">组队中</option>
+          <option value="已报名">已报名</option>
+          <option value="已完成">已完成</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label for="memo-text">备注内容</label>
+        <textarea id="memo-text" class="modal-textarea" placeholder="记录队友联系方式、算力准备、复赛提交节点等..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-sm" id="memo-cancel">取消</button>
+        <button type="button" class="btn-primary" id="memo-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* __EMBEDDED_DATA_START__ */
+const EMBEDDED_DATA = {
+  "meta": {
+    "updated_at": "2026-12-24 13:54 (UTC+8)",
+    "benchmark_date": "2026-12-24",
+    "total_competitions": 23,
+    "total_excluded": 17,
+    "note": "仅收录已核实支持社会人员（个人或单位名义）参与的国内中文数据建模与数学建模赛事，所有链接均经官网核验。"
+  },
+  "competitions": [
+    {
+      "id": "saikr-sxzb6ndgs",
+      "title": "第六届“数学周报”全国大学生数学能力大赛（数学建模赛道）",
+      "platform": "数学周报社 / 赛氪网",
+      "category": "传统数学建模",
+      "domain": "综合数学建模",
+      "status": "正在报名",
+      "start_date": "2026-12-14",
+      "end_date": "2026-12-27",
+      "sort_deadline": "2026-12-27",
+      "recurrence": "往年常设（已举办六届，分多场次）",
+      "eligibility": "全国普通高等院校研究生、本科、专科学生及数学爱好者等社会人士均可报名参赛。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "49元/人（自愿申领工信部人才交流中心测评证书另收191元）",
+      "fee_type": "收费赛事",
+      "prize": "一/二/三等奖及优秀奖证书；全能卓越奖学金（需参加全部3赛道，5名×300元）",
+      "team_size": "单人线上监考作答",
+      "url": "https://m.saikr.com/vse/sxzb6ndgs",
+      "notes": "注意：虽允许社会人士个人报名且当前正在报名，但属于 2 小时云监考在线测评考试，并非传统 3–4 天建模写论文的团队赛。"
+    },
+    {
+      "id": "heywhale-6982fd2f",
+      "title": "自主数据科学系统生态共建计划",
+      "platform": "和鲸社区（Heywhale）/ 清华大学数据库组",
+      "category": "算法与数据科学",
+      "domain": "数据科学智能体 / 综合",
+      "status": "正在报名",
+      "start_date": "2026-02-04",
+      "end_date": "2026-12-30",
+      "sort_deadline": "2026-12-30",
+      "recurrence": "持续征集型生态共建活动",
+      "eligibility": "面向广大社区成员、数据科学家及行业伙伴（产业界与社区均可参与）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "论文联合署名 + 清华大学深造机会 + 深度合作邀约 + 电子证书（无现金奖金）",
+      "team_size": "官网未明确说明",
+      "url": "https://www.heywhale.com/home/competition/6982fd2fe782130e4c6fbd6a/content",
+      "notes": "本质为任务定义包、数据集资源包与基准代码解决方案包征集（非纯排行榜算法竞赛），提交数据须脱敏且合规。"
+    },
+    {
+      "id": "tianchi-532510",
+      "title": "知乎知学堂大模型挑战赛：大模型复杂表格识别与内容理解",
+      "platform": "阿里云天池 / 知乎知学堂",
+      "category": "算法与数据科学",
+      "domain": "AI大模型 / NLP / 文档理解",
+      "status": "正在报名",
+      "start_date": "2026-08-07",
+      "end_date": "2026-12-31",
+      "sort_deadline": "2026-12-31",
+      "recurrence": "长期赛（每自然季度为一个赛季）",
+      "eligibility": "面向全社会开放，个人、高等院校、科研单位、企业和创客团队等均可报名参赛。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "每季度总奖金 ¥20,000（一等奖 1 名 ¥6,000、二等奖 2 名 ¥4,000/名、三等奖 3 名 ¥2,000/名）",
+      "team_size": "仅限单人参赛",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532510",
+      "notes": "强制绑定技术栈：仅限使用阿里云“通义千问（Qwen）”系列大模型及阿里云云端算力，严禁第三方闭源或本地私有化模型；需天池实名认证；阿里及赛题方员工可参与排名但不获奖。"
+    },
+    {
+      "id": "tianchi-532537",
+      "title": "第二届国际工程智能大赛-工程智能图模CAD+赛道：工程图纸矢量重建（PNG2SVG）",
+      "platform": "阿里云天池 / 华建集团",
+      "category": "算法与数据科学",
+      "domain": "AI大模型 / 多模态 / 工程智能",
+      "status": "正在报名",
+      "start_date": "2026-12-01",
+      "end_date": "2027-03-11",
+      "sort_deadline": "2027-02-15",
+      "recurrence": "国际工程智能大赛（第二届，届次赛事）",
+      "eligibility": "面向全社会开放，高等院校、科研院所、相关企业、OPC（一人公司）创业团队及个人开发者均可报名参赛。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "单题独立奖金池 ¥50,000（税前：一等奖¥25,000、二等奖¥15,000、三等奖¥10,000；赛道总奖池¥100,000）",
+      "team_size": "1–5 人（同一赛题限加 1 队）",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532537/introduction",
+      "notes": "报名与初赛提交截止 2027-02-15，最终结果 2027-03-12 公布；复赛前 10 名须在 2027-02-26 前提交完整自动化智能体代码包进入无公网封闭内网评测，严禁人工描图或硬编码。"
+    },
+    {
+      "id": "tianchi-532538",
+      "title": "第二届国际工程智能大赛-工程智能图模CAD+赛道：基于CAD图纸的BIM重建（CAD2BIM）",
+      "platform": "阿里云天池 / 华建集团",
+      "category": "算法与数据科学",
+      "domain": "AI大模型 / 三维重建 / 工程智能",
+      "status": "正在报名",
+      "start_date": "2026-12-01",
+      "end_date": "2027-03-11",
+      "sort_deadline": "2027-02-15",
+      "recurrence": "国际工程智能大赛（第二届，届次赛事）",
+      "eligibility": "面向全社会开放，高等院校、科研院所、相关企业、OPC（一人公司）创业团队及个人开发者均可报名参赛。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "单题独立奖金池 ¥50,000（税前：一等奖¥25,000、二等奖¥15,000、三等奖¥10,000；赛道总奖池¥100,000）",
+      "team_size": "1–5 人（可同时报名同赛道另一赛题）",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532538/introduction",
+      "notes": "报名与初赛提交截止 2027-02-15；输入为建筑/结构施工图（DXF），输出符合 IFC2X3/IFC4 标准模型；复赛封闭内网自动化运行并接受工程专家复核，严禁人工翻模。"
+    },
+    {
+      "id": "tianchi-532515",
+      "title": "OpenLET 具身智能挑战赛",
+      "platform": "阿里云天池",
+      "category": "算法与数据科学",
+      "domain": "具身智能 / 机器人 / 工业制造",
+      "status": "正在报名",
+      "start_date": "2026-09-23",
+      "end_date": "2027-05-31",
+      "sort_deadline": "2027-05-31",
+      "recurrence": "按年度赛季组织（冬季仿真赛、春季仿真与真机赛、月度揭榜）",
+      "eligibility": "面向全社会开放，包括高校学生及科研机构研究人员、企业研发团队、个人开发者、开源社区贡献者和创业团队。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "页面标注总奖金池 ¥500,000（具体各月度/赛季奖金额与发放办法以正式规则为准）",
+      "team_size": "1–5 人（同一赛季每人限加 1 队）",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532515",
+      "notes": "队长及全体成员须在初赛结束前完成天池支付宝实名认证；首次正式评测前须确定城市归属且赛季内不可变更；总决赛晋级名单 2027-06-15 前公布。"
+    },
+    {
+      "id": "tianchi-532512",
+      "title": "面向生物医学全文的特定患者表型概念识别任务-赛后评测（CHIP 2026）",
+      "platform": "阿里云天池 / CHIP 2026",
+      "category": "算法与数据科学",
+      "domain": "医疗健康 / NLP / AI大模型",
+      "status": "正在报名",
+      "start_date": "2026-08-20",
+      "end_date": "2027-09-30",
+      "sort_deadline": "2027-09-30",
+      "recurrence": "CHIP 大会年度评测任务（赛后长期开放评测）",
+      "eligibility": "官网未明确说明（天池平台开放报名并支持下载数据集提交）",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "官网未明确说明（属赛后评测榜单阶段，未标现金奖金）",
+      "team_size": "官网未明确说明",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532512/information?lang=zh-cn",
+      "notes": "赛后评测阶段 2026-10-03 开启；模型参数限制不超过 10B；评测数据集为 PatientPheX（200 篇 PMC 全文文献），使用 HPO v2026-06-23 本体。"
+    },
+    {
+      "id": "tianchi-532515-spring",
+      "title": "OpenLET 具身智能挑战赛 — 2027 春季赛（仿真＋真机阶段）",
+      "platform": "阿里云天池",
+      "category": "算法与数据科学",
+      "domain": "具身智能 / 机器人 / 工业制造",
+      "status": "即将开始",
+      "start_date": "2027-01-01（另一处标注 2027-03-01）",
+      "end_date": "2027-03-31（另一处标注 2027-05-31）",
+      "sort_deadline": "2027-03-31",
+      "recurrence": "赛季制（冬季仿真赛 → 春季仿真+真机赛 → 年度总决赛）",
+      "eligibility": "面向全社会开放（高校学生、科研机构研究人员、企业研发团队、个人开发者、开源社区贡献者和创业团队）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "共享主赛事总奖池 ¥500,000（设月度真机任务优胜奖与赛季奖）",
+      "team_size": "1–5 人（同一赛季每人限 1 队）",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532515/introduction",
+      "notes": "需先在仿真评测中达到真机准入要求方可进入真机评测；真机评测每天限提交 1 个模型，总决赛按现场成绩重新排名。"
+    },
+    {
+      "id": "szzg-cxds-2027",
+      "title": "2027 数字中国创新大赛（部分赛道面向个人与社会）",
+      "platform": "数字中国建设峰会组委会",
+      "category": "传统数学建模",
+      "domain": "行业应用 / 数据应用 / 人工智能",
+      "status": "即将开始",
+      "start_date": "2026-11-09 启动征集（各赛道报名预计 2027 年 2–3 月开启）",
+      "end_date": "往年规律：4 月下旬福州总决赛",
+      "sort_deadline": "2027-04-30",
+      "recurrence": "每年 1 届（春季报名，4 月底峰会期间决赛）",
+      "eligibility": "分赛道不同：人工智能赛道面向社会征集；数字智造赛道 AI 应用创新赛允许企业、科研院所、社会团体或个人报名；数字城市等部分赛道不支持个人报名。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "免费（官方峰会赛事通常免费，以各赛道通知为准）",
+      "fee_type": "明确免费",
+      "prize": "各赛道独立设奖（参考 2026 人工智能赛道最高奖金达 16.5 万元）",
+      "team_size": "视具体赛道而定",
+      "url": "https://www.szzg.gov.cn/2026/cxds/",
+      "notes": "报名前务必核对具体子赛道参赛主体条款，避开“仅限在校生（如长城杯）”或“仅限法人单位（如数字城市）”的子赛道。"
+    },
+    {
+      "id": "tianchi-532419",
+      "title": "【天池经典打榜赛】系列（赛道一至八：推荐/知识图谱/多模态等）",
+      "platform": "阿里云天池",
+      "category": "算法与数据科学",
+      "domain": "推荐系统 / 知识图谱 / 数据挖掘",
+      "status": "即将开始",
+      "start_date": "往年规律：按月度滚动开放（2027 新赛季待发布）",
+      "end_date": "往年规律：按自然月结算",
+      "sort_deadline": "2027-12-31",
+      "recurrence": "月度赛季滚动循环",
+      "eligibility": "大赛面向全社会开放，参赛对象不限，要求以个人形式参与。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明（淘宝/支付宝/阿里云账号登录）",
+      "fee_type": "官网未明示",
+      "prize": "实物激励为主（如 600 元礼品、天猫精灵、机械键盘、定制服饰等）",
+      "team_size": "仅限单人参赛",
+      "url": "https://tianchi.aliyun.com/competition/entrance/532419",
+      "notes": "提交结果前须完成天池实名认证；赛季结束后 7 个工作日内须在论坛发布方案并填写领奖表单；历史获奖者当季成绩需超过历史成绩方可再次领奖。"
+    },
+    {
+      "id": "huaweicloud-codecraft",
+      "title": "Code Craft 华为算法挑战赛（滚动期数制）",
+      "platform": "华为云开发者大赛平台",
+      "category": "算法与数据科学",
+      "domain": "大模型推理优化 / 运筹优化 / 图算法",
+      "status": "往年常设",
+      "start_date": "往年规律：全年按期滚动发题（2027 新一期待发布）",
+      "end_date": "往年规律：每期约 1–3 个月（第 38 期已于 2026-07-23 截止）",
+      "sort_deadline": "2027-12-31",
+      "recurrence": "常年滚动分期举办（已办至第 38 期）",
+      "eligibility": "华为云开放赛平台（面向高校、企业与个人开发者，具体以当期规则为准）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "各期奖励独立公布（官网未统一标注）",
+      "team_size": "官网未明确说明（视各期赛题而定）",
+      "url": "https://developer.huaweicloud.com/hackathon",
+      "notes": "赛题偏重工业级底层优化（如内存受限大模型推理优化、AI 训练集群网络均衡分担）；需注册华为云账号。"
+    },
+    {
+      "id": "mineru-mdic-2026",
+      "title": "MinerU 数据智能与前沿语料挑战赛",
+      "platform": "模塑申城语料普惠计划 / 和鲸社区（宣发）",
+      "category": "算法与数据科学",
+      "domain": "AI大模型 / 多模态文档解析 / Agent评测",
+      "status": "往年常设",
+      "start_date": "往年规律：2 月启动（2026-02-11 发布）",
+      "end_date": "往年规律：WAIC 世界人工智能大会期间发布成果",
+      "sort_deadline": "9999-02-11",
+      "recurrence": "WAIC / 模塑申城语料生态年度专项赛",
+      "eligibility": "科研人员、开发者、企业团队均可参赛（设“场景攻坚·行业应用转化赛道”揭榜挂帅）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "总激励 200 万元（¥1,000,000 现金 + 价值 ¥1,000,000 算力），推荐对接国家级项目基金",
+      "team_size": "官网未明确说明",
+      "url": "https://ai.heywhale.com/article/903.html",
+      "notes": "含三大赛道（AGI4S 前沿语料、Agent 能力评测、行业应用转化）；具体报名与截止日以独立赛事官网 mineru.net/MDIC2026 为准。"
+    },
+    {
+      "id": "taac-2026",
+      "title": "腾讯广告算法大赛（TAAC × KDD Cup，工业赛道）",
+      "platform": "腾讯广告 / ACM SIGKDD",
+      "category": "算法与数据科学",
+      "domain": "推荐系统 / 广告算法 / 序列建模",
+      "status": "往年常设",
+      "start_date": "往年规律：3 月中下旬报名（2026 为 03-19 至 04-23）",
+      "end_date": "往年规律：8 月上旬 KDD 颁奖（2026 为 08-09）",
+      "sort_deadline": "9999-03-19",
+      "recurrence": "年度旗舰赛事（春季报名、夏季决赛）",
+      "eligibility": "2026 年首次开设工业赛道，不限参赛资格，在职算法工程师、企业技术团队均可报名（注意：学术赛道仅限在校生）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "总奖池约 88.5 万美元（超 600 万元人民币）：工业赛道冠军最高 15 万美元 + 技术创新奖 + 招聘绿通",
+      "team_size": "官网未明确说明",
+      "url": "https://news.qq.com/rain/a/20260320A08HG000",
+      "notes": "腾讯统一提供高性能算力支持；报名前务必选择“工业赛道”（社会/在职人员可报），切勿误选仅限在校生的“学术赛道”。"
+    },
+    {
+      "id": "c4-bdc-2026",
+      "title": "中国高校计算机大赛—大数据挑战赛（C4-BDC）",
+      "platform": "清华大学 / 全国高校计算机教育研究会 / 和鲸社区",
+      "category": "算法与数据科学",
+      "domain": "金融时间序列建模与预测 / 大数据",
+      "status": "往年常设",
+      "start_date": "往年规律：3 月下旬至 5 月开赛（2026 为 03-25）",
+      "end_date": "往年规律：8 月底至 9 月底决赛（2026 为 09-29）",
+      "sort_deadline": "9999-03-25",
+      "recurrence": "每年 1 届（截至 2026 年为第十一届）",
+      "eligibility": "虽冠名“中国高校计算机大赛”，但官网明确规定：面向全球开放，不限年龄国籍，高校在校生以及科研机构和企业从业人员均可参赛。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "免费（和鲸社区常规线上赛免费，以当届公告为准）",
+      "fee_type": "明确免费",
+      "prize": "2026 届标注 ¥54,800 + 获奖证书",
+      "team_size": "自由组队（人数上限视当届赛题规则）",
+      "url": "https://www.heywhale.com/u/2026BDC",
+      "notes": "极具迷惑性的“宝藏赛”——名称含“高校”，但实际对社会开发者与企业从业人员完全开放；主办/协办接触赛题人员禁赛。"
+    },
+    {
+      "id": "tzmcm-network",
+      "title": "“认证杯”数学中国数学建模网络挑战赛（暨全球数学建模能力认证赛）",
+      "platform": "数学中国网 / 全球数学建模能力认证中心",
+      "category": "传统数学建模",
+      "domain": "综合数学建模",
+      "status": "往年常设",
+      "start_date": "往年规律：3 月报名，4 月上旬第一阶段（2026 为 04-09）",
+      "end_date": "往年规律：5 月中旬第二阶段（2026 为 05-17）",
+      "sort_deadline": "9999-04-09",
+      "recurrence": "每年 1 届（自 2008 年起，4 月/5 月两阶段）",
+      "eligibility": "全国普通高校在校生、高校毕业生（社会工作者）、数学建模爱好者均可参加；支持个人组队及跨单位组队。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "100元/队（含两阶段；如需≥800字详细论文点评另加 100 元/队）",
+      "fee_type": "收费赛事",
+      "prize": "特/一/二/三等奖及优秀奖证书 + 全球数学建模能力认证；第二阶段答辩后另设 3 个励志奖学金（3,000 元/队）",
+      "team_size": "1–3 人/队（无指导教师填联系人即可）",
+      "url": "http://www.tzmcm.cn/tz.html",
+      "notes": "无需在校证明或单位盖章，国内少数真正允许纯社会人员自由组队参赛的传统论文型数学建模赛；含商业办赛属性，适合练手与项目展示。"
+    },
+    {
+      "id": "nda-data-elements-x",
+      "title": "“数据要素×”大赛（全国性行业数据建模大赛）",
+      "platform": "国家数据局联合工信部、人社部等 20 部门",
+      "category": "传统数学建模",
+      "domain": "行业数据建模 / 工业 / 金融 / 交通等 17 赛道",
+      "status": "往年常设",
+      "start_date": "往年规律：4 月下旬启动地方分赛（2026 为 04-27 发文）",
+      "end_date": "往年规律：8 月底地方推荐，9 月全国总决赛",
+      "sort_deadline": "9999-04-27",
+      "recurrence": "每年 1 届（2024–2026 三年行动计划框架）",
+      "eligibility": "企业、行政事业单位、科研院所、高校等均可参赛，鼓励产学研联合。门槛：参赛单位须具备独立法人资格，不支持无单位的纯个人报名。",
+      "eligibility_type": "需单位/企业名义",
+      "fee": "免费（国家数据局明令各级分赛及总决赛不得收取任何参赛费）",
+      "fee_type": "明确免费",
+      "prize": "全国总决赛一/二/三等奖（奖杯证书 + 政策激励 + 产融对接）；部分地方分赛另设现金奖",
+      "team_size": "≤5 人/队（每人限代表 1 队）",
+      "url": "https://www.nda.gov.cn/sjj/zwgk/tzgg/0427/20260427215820802616908_pc.html",
+      "notes": "适合在职人员以所在公司/科研单位名义携实际落地数据应用项目参赛，强调实际成效与自主知识产权。"
+    },
+    {
+      "id": "shenzhen-cup",
+      "title": "“深圳杯”数学建模挑战赛（注：2026 暂停举办，2027 待定）",
+      "platform": "深圳市尚龙数学技术与交叉学科产业化研发中心",
+      "category": "传统数学建模",
+      "domain": "综合数学建模 / 产业实际问题",
+      "status": "往年常设",
+      "start_date": "往年规律：4 月下旬公布赛题（2025 为 04-30 前）",
+      "end_date": "往年规律：6 月中旬交论文，暑期决赛答辩",
+      "sort_deadline": "9999-04-30",
+      "recurrence": "往年每年 1 届（2026-05-09 公告暂停一年，2027 需关注官网是否恢复）",
+      "eligibility": "2025 年官方通知明确：大专生、本科生、研究生、教师及数学建模爱好者均可组队参加。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "免费（2025 年通知明确不收取报名费）",
+      "fee_type": "明确免费",
+      "prize": "每题设一/二/三等奖及总特等奖（奖金+证书，具体金额见当届公告）",
+      "team_size": "最多 4 人/队，不设指导教师",
+      "url": "https://www.m2ct.org/",
+      "notes": "国内口碑极高且免费面向社会爱好者的硬核传统数模赛；但 2026 年度因不可抗力暂停举办，建议 2027 年 4 月重点回查官网。"
+    },
+    {
+      "id": "pazhou-2026",
+      "title": "琶洲算法大赛",
+      "platform": "广州市政府",
+      "category": "算法与数据科学",
+      "domain": "AI大模型 / 具身智能 / 空间智能 / 行业应用",
+      "status": "往年常设",
+      "start_date": "往年规律：5 月启动（2026 第五届为 05-06）",
+      "end_date": "往年规律：9 月中旬截止/决赛（2026 部分赛道为 09-15）",
+      "sort_deadline": "9999-05-06",
+      "recurrence": "每年 1 届（已办五届）",
+      "eligibility": "面向全球 AI 开发者、科研团队、创新企业开放（含“超级龙虾”OPC 超级个体挑战赛）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "百万奖金池（各赛题原则上冠军 ¥80,000、亚军 ¥50,000、季军 ¥20,000）+ 最高 1,000 万企业落地扶持",
+      "team_size": "视各赛题而定",
+      "url": "https://www.aicompetition-pz.com/event_detail/114",
+      "notes": "官网专设 AI 人才招聘专区与场景交易平台，优胜者可直通合作企业终面；注册须填报真实单位/院校名称用于发奖核查。"
+    },
+    {
+      "id": "ccf-bdci-2026",
+      "title": "CCF 大数据与计算智能大赛（CCF BDCI）",
+      "platform": "中国计算机学会（CCF）/ 中科息壤（Xir）",
+      "category": "算法与数据科学",
+      "domain": "综合 / AI大模型 / 产业数据挖掘",
+      "status": "往年常设",
+      "start_date": "往年规律：5 月底–6 月发布赛题（2026 标注 05-30 / 6 月底）",
+      "end_date": "往年规律：8 月底–10 月下旬决赛（2026 标注 08-30 / 10 月下旬）",
+      "sort_deadline": "9999-06-01",
+      "recurrence": "每年 1 届（截至 2026 年为第十四届）",
+      "eligibility": "面向全球征集参赛团队，不限年龄、国籍，高校、科研院所、企业从业人员等均可登录官网报名参赛。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "各赛题设一二三等奖共 5 支团队（具体奖金依单赛题而定，另含证书、面试绿色通道、孵化支持）",
+      "team_size": "1–5 人/队（同一赛题限加 1 队，入队不可退队）",
+      "url": "https://www.xir.cn/competition/races/BDCI2026",
+      "notes": "所有成员须实名认证；出题人员及所在部门禁止参与所出赛题；严禁小号、串通或违规使用外部数据。"
+    },
+    {
+      "id": "ascend-ai-huawei",
+      "title": "昇腾AI算法挑战赛（华为开发者大赛旗舰赛道）",
+      "platform": "华为云",
+      "category": "算法与数据科学",
+      "domain": "AI算法 / 昇腾算子开发 / 行业AI应用",
+      "status": "往年常设",
+      "start_date": "往年规律：6 月启动初赛（2025-2026 赛季为 2025-06-20）",
+      "end_date": "往年规律：次年 2 月底决赛（2026-02-28）",
+      "sort_deadline": "9999-06-20",
+      "recurrence": "年度旗舰赛道（随华为开发者大赛周期举办）",
+      "eligibility": "具备应用软件开发能力的组织、企业或个人、学生等均可参赛（企业用户需完成企业认证）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "丰厚奖金及华为/生态企业招聘绿色通道（具体金额见各赛道配置页）",
+      "team_size": "单人或 2–5 人组队（每人限加 1 队）",
+      "url": "https://developer.huaweicloud.com/competition/information/1300000124",
+      "notes": "报名资料提交后不可修改；企业按注册地选择赛区，同一作品不可在多赛道重复获奖。"
+    },
+    {
+      "id": "iflytek-2026",
+      "title": "iFLYTEK AI 开发者大赛",
+      "platform": "科大讯飞 / 中国信息协会",
+      "category": "算法与数据科学",
+      "domain": "语音 / NLP / CV / 大模型 / 数据挖掘 / Agent",
+      "status": "往年常设",
+      "start_date": "往年规律：全年分批次上线赛题（2026 赛季上线 582+ 赛题）",
+      "end_date": "往年规律：视各单赛题周期而定",
+      "sort_deadline": "9999-06-30",
+      "recurrence": "年度大型系列赛事（常年滚动发题）",
+      "eligibility": "主平台“AI 算法赛 / AI 应用赛”面向全球开发者（产学研及社会开发者均可参与）。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "官网未明确说明",
+      "fee_type": "官网未明示",
+      "prize": "各单赛题独立设置现金奖金与荣誉证书",
+      "team_size": "官网未明确说明（视单赛题规则而定）",
+      "url": "https://challenge.xfyun.cn/",
+      "notes": "避坑提示：主站算法赛面向全社会，但其子项“星火杯”及部分高校联合赛（如电子科大讯飞杯）仅限在校学生，报名时需核对单赛题说明。"
+    },
+    {
+      "id": "nudt-bdci-2026",
+      "title": "全国大数据与计算智能挑战赛",
+      "platform": "大数据与决策国家级重点实验室 / 和鲸社区",
+      "category": "算法与数据科学",
+      "domain": "大数据与计算智能 / AI大模型 / NLP / CV",
+      "status": "往年常设",
+      "start_date": "往年规律：8–9 月开赛（2026 为 8 月下旬至 9 月底）",
+      "end_date": "往年规律：视各赛题打榜周期",
+      "sort_deadline": "9999-08-25",
+      "recurrence": "每年 1 届（已连续举办五届）",
+      "eligibility": "面向全国高校、科研院所和企业广泛开放，参赛选手须以单位名义实名制报名。",
+      "eligibility_type": "需单位/企业名义",
+      "fee": "免费（揭榜打擂类公益赛事，以当届公告为准）",
+      "fee_type": "明确免费",
+      "prize": "研究经费资助 + 获奖证书",
+      "team_size": "1–5 人/队（含指导教师）",
+      "url": "https://d2.nudt.edu.cn/tzs/",
+      "notes": "国家级重点实验室主办，在职人员需填报真实单位信息实名参赛；各届承载平台可能在官网、和鲸或 DataFountain 间变化。"
+    },
+    {
+      "id": "tzmcm-international",
+      "title": "“认证杯”数学中国数学建模国际赛（小美赛）",
+      "platform": "认证杯数学建模国际赛组委会 / 数学中国网",
+      "category": "传统数学建模",
+      "domain": "综合数学建模（英文论文）",
+      "status": "往年常设",
+      "start_date": "往年规律：10 月报名，11 月下旬开赛（2026 为 11-27）",
+      "end_date": "往年规律：12 月初结束（2026 为 12-01）",
+      "sort_deadline": "9999-11-27",
+      "recurrence": "每年 1 届（11 月底）",
+      "eligibility": "中学生、大学生、研究生及高校毕业生（数学建模爱好者），社会人员无需在校学籍。",
+      "eligibility_type": "个人可直接报名",
+      "fee": "200元/队（如需详细论文点评另付 100 元/队）",
+      "fee_type": "收费赛事",
+      "prize": "O/F/M/H/S 等级证书及全球数学建模能力认证（官网未列现金奖金）",
+      "team_size": "社会人员（高校毕业生/爱好者）支持 1–3 人组队",
+      "url": "http://mcm.tzmcm.cn/gz.html",
+      "notes": "必须提交英文论文（含电子版与纸质版要求）；2026 第 15 届刚于 12 月 1 日结束，下一届预计 2027 年秋季开放报名。"
+    }
+  ],
+  "excluded_student_only": [
+    {
+      "title": "MathorCup 数学应用挑战赛（含大数据竞赛）",
+      "reason": "主赛仅限在校生与高校教师（设教师组，但明确不面向普通社会/企业人员）；子赛道大数据竞赛仅限在校学生。",
+      "url": "https://www.mathorcup.org/notice"
+    },
+    {
+      "title": "高教社杯全国大学生数学建模竞赛（CUMCM）",
+      "reason": "仅限同校全日制在校本科及高职高专学生，研究生与社会人员均不可参赛。",
+      "url": "https://www.mcm.edu.cn/"
+    },
+    {
+      "title": "“华为杯”中国研究生数学建模竞赛",
+      "reason": "仅限高校/科研院所在读研究生及当年秋季拟入学研究生。",
+      "url": "https://graduate.cqu.edu.cn/info/1394/19117.htm"
+    },
+    {
+      "title": "“泰迪杯”数据挖掘挑战赛",
+      "reason": "仅限同校在校研究生、本科生、专科生，无社会组。",
+      "url": "https://www.tipdm.org/dssj14/2527.jhtml"
+    },
+    {
+      "title": "“泰迪杯”数据分析技能赛",
+      "reason": "官方定位面向全国职业类院校学生的科技竞赛，无社会组。",
+      "url": "https://www.tipdm.org/"
+    },
+    {
+      "title": "五一数学建模竞赛",
+      "reason": "仅限同校在校研究生、本科生、专科生及高中生。",
+      "url": "https://51mcm.cumt.edu.cn/"
+    },
+    {
+      "title": "全国大学生统计建模大赛",
+      "reason": "仅限全国高校全日制在校本科生、研究生，不可跨校跨组别。",
+      "url": "http://tjjmds.ai-learning.net/"
+    },
+    {
+      "title": "APMCM 亚太地区大学生数学建模竞赛",
+      "reason": "仅限普通高校全日制在校生（本科/专科/研究生）。",
+      "url": "https://www.apmcm.org/list/introduction"
+    },
+    {
+      "title": "“华数杯”大学生数学建模竞赛",
+      "reason": "分研究生/本科/专科三组，每队 1–3 名在校大学生。",
+      "url": "https://new.saikr.com/vse/chinamcm26"
+    },
+    {
+      "title": "数维杯大学生数学建模挑战赛",
+      "reason": "仅限全国普通高校全日制在校生（专科/本科/研究生）。",
+      "url": "https://www.mojinghub.com/competitions/swbmcm/2026"
+    },
+    {
+      "title": "中青杯全国大学生数学建模竞赛",
+      "reason": "分研究生/本科/专科三组，仅限在校学生。",
+      "url": "http://www.cycmcm.com/"
+    },
+    {
+      "title": "长三角高校数学建模竞赛",
+      "reason": "面向中国及境外在校本科生、在读研究生和专科生。",
+      "url": "https://new.saikr.com/vse/YRDMCM26"
+    },
+    {
+      "title": "“中国电机工程学会杯”全国大学生电工数学建模竞赛",
+      "reason": "仅限全日制高等院校在校本科生、研究生（同校 3 人）。",
+      "url": "https://new.saikr.com/vse/EECMCM2026"
+    },
+    {
+      "title": "全国高校商业精英挑战赛",
+      "reason": "仅限全日制在校大学生（含高职/中职中专）及留学生。",
+      "url": "https://www.ccpitcsc.org/eduxq/4264"
+    },
+    {
+      "title": "大学生数据要素素质大赛",
+      "reason": "须具备在校学籍（仅允许毕业 2 年内未就业大学生与在校生组队，在职社会人员不可参赛）。",
+      "url": "https://datawhat.cn/competition/detail?id=392039909163008"
+    },
+    {
+      "title": "IMMC 国际数学建模竞赛",
+      "reason": "仅限全球 7–12 年级在校中学生。",
+      "url": "https://immcc.org.cn/"
+    },
+    {
+      "title": "全国青少年科学探究建模能力大赛",
+      "reason": "面向青少年及在校学生。",
+      "url": "https://mm.bnu.edu.cn/zxjy/730c2216b8cd457884e8607baa176b86.html"
+    }
+  ]
+};
+/* __EMBEDDED_DATA_END__ */
+
+    const STORAGE_KEY = "social_modeling_radar_user_v1";
+
+    const state = {
+      data: EMBEDDED_DATA,
+      activeTab: "list",
+      search: "",
+      status: "全部",
+      category: "全部",
+      eligibility: "全部",
+      fee: "全部",
+      domain: "全部",
+      sortBy: "status",
+      onlyFav: false,
+      excludedSearch: "",
+      userStore: { favorites: {}, memos: {} },
+      editingId: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function loadUserStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state.userStore.favorites = parsed.favorites || {};
+            state.userStore.memos = parsed.memos || {};
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveUserStore() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userStore));
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function populateDomainOptions() {
+      const select = document.getElementById("filter-domain");
+      const current = state.domain;
+      const domains = new Set();
+      (state.data.competitions || []).forEach(c => {
+        String(c.domain || "").split("/").map(s => s.trim()).filter(Boolean).forEach(tag => domains.add(tag));
+      });
+      const sorted = Array.from(domains).sort((a, b) => a.localeCompare(b, "zh-CN"));
+      select.innerHTML = '<option value="全部">全部所属领域</option>' +
+        sorted.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      if (sorted.includes(current)) {
+        select.value = current;
+      } else {
+        state.domain = "全部";
+        select.value = "全部";
+      }
+    }
+
+    function getFilteredCompetitions() {
+      const q = state.search.trim().toLowerCase();
+      const list = (state.data.competitions || []).filter(item => {
+        if (state.status !== "全部" && item.status !== state.status) return false;
+        if (state.category !== "全部" && item.category !== state.category) return false;
+        if (state.eligibility !== "全部" && item.eligibility_type !== state.eligibility) return false;
+        if (state.fee !== "全部" && item.fee_type !== state.fee) return false;
+        if (state.domain !== "全部" && !String(item.domain || "").includes(state.domain)) return false;
+        if (state.onlyFav && !state.userStore.favorites[item.id]) return false;
+        if (q) {
+          const hay = [
+            item.title, item.platform, item.category, item.domain,
+            item.eligibility, item.prize, item.fee, item.notes, item.team_size
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const statusOrder = { "正在报名": 0, "即将开始": 1, "往年常设": 2 };
+      list.sort((a, b) => {
+        if (state.sortBy === "deadline") {
+          return String(a.sort_deadline || "9999-12-31").localeCompare(String(b.sort_deadline || "9999-12-31"));
+        }
+        if (state.sortBy === "platform") {
+          return String(a.platform || "").localeCompare(String(b.platform || ""), "zh-CN");
+        }
+        const sa = statusOrder[a.status] ?? 9;
+        const sb = statusOrder[b.status] ?? 9;
+        if (sa !== sb) return sa - sb;
+        return String(a.sort_deadline || "9999-12-31").localeCompare(String(b.sort_deadline || "9999-12-31"));
+      });
+      return list;
+    }
+
+    function renderStats() {
+      const all = state.data.competitions || [];
+      const openCount = all.filter(x => x.status === "正在报名").length;
+      const upcomingCount = all.filter(x => x.status === "即将开始").length;
+      const annualCount = all.filter(x => x.status === "往年常设").length;
+      const favCount = all.filter(x => state.userStore.favorites[x.id]).length;
+
+      document.getElementById("kpi-open").textContent = openCount;
+      document.getElementById("kpi-upcoming").textContent = upcomingCount;
+      document.getElementById("kpi-annual").textContent = annualCount;
+      document.getElementById("kpi-fav").textContent = favCount;
+      document.getElementById("tab-count-list").textContent = all.length;
+      document.getElementById("tab-count-excluded").textContent = (state.data.excluded_student_only || []).length;
+
+      const updatedAt = state.data.meta?.updated_at || "2026-12-24";
+      document.getElementById("meta-line").textContent = `国内中文平台 · 更新时间 ${updatedAt}`;
+
+      document.querySelectorAll(".kpi-card").forEach(btn => {
+        const k = btn.dataset.kpi;
+        const isActive = (k === "favorites" && state.onlyFav) || (!state.onlyFav && state.status === k);
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    function renderCards() {
+      const list = getFilteredCompetitions();
+      const container = document.getElementById("cards-container");
+      document.getElementById("result-summary").textContent =
+        `显示 ${list.length} / ${(state.data.competitions || []).length} 项社会可报赛事`;
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">没有匹配的赛事，尝试清空搜索词或放宽筛选条件。</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const statusCls = item.status === "正在报名"
+          ? "badge-open"
+          : (item.status === "即将开始" ? "badge-upcoming" : "badge-annual");
+        const catCls = item.category === "传统数学建模" ? "badge-math" : "badge-cat";
+        const eligCls = item.eligibility_type === "需单位/企业名义" ? "badge-unit" : "badge-personal";
+        const isFav = Boolean(state.userStore.favorites[item.id]);
+        const memo = state.userStore.memos[item.id];
+
+        const memoHtml = memo && (memo.stage || memo.text)
+          ? `<div class="user-memo-bar">
+               <span>${memo.stage ? `<strong>[${escapeHtml(memo.stage)}]</strong> ` : ""}${escapeHtml(memo.text || "")}</span>
+               <button type="button" class="btn-sm" data-action="memo" data-id="${escapeHtml(item.id)}">编辑</button>
+             </div>`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div class="badges">
+                <span class="badge ${statusCls}">${escapeHtml(item.status)}</span>
+                <span class="badge ${catCls}">${escapeHtml(item.category)}</span>
+                <span class="badge ${eligCls}">${escapeHtml(item.eligibility_type)}</span>
+              </div>
+            </div>
+
+            <div class="card-title">${escapeHtml(item.title)}</div>
+
+            <div class="card-meta-line">
+              <span>主办/平台：${escapeHtml(item.platform)}</span>
+              <span>领域：${escapeHtml(item.domain)}</span>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">开始时间</span>
+                <span class="info-val">${escapeHtml(item.start_date)}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">结束 / 截止时间</span>
+                <span class="info-val">${escapeHtml(item.end_date)}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">报名费用</span>
+                <span class="info-val">${escapeHtml(item.fee)}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">单人 / 组队要求</span>
+                <span class="info-val">${escapeHtml(item.team_size)}</span>
+              </div>
+              <div class="info-item full">
+                <span class="info-label">奖金与激励</span>
+                <span class="info-val">${escapeHtml(item.prize)}</span>
+              </div>
+              <div class="info-item full">
+                <span class="info-label">举办周期 / 往年规律</span>
+                <span class="info-val">${escapeHtml(item.recurrence)}</span>
+              </div>
+            </div>
+
+            <div class="card-section">
+              <strong>参赛要求：</strong>${escapeHtml(item.eligibility)}
+            </div>
+
+            ${item.notes ? `<div class="card-note-box"><strong>提醒：</strong>${escapeHtml(item.notes)}</div>` : ""}
+            ${memoHtml}
+
+            <div class="card-footer">
+              <div class="card-footer-left">
+                <button type="button" class="fav-btn ${isFav ? "saved" : ""}" data-action="fav" data-id="${escapeHtml(item.id)}">
+                  ${isFav ? "★ 已收藏" : "☆ 收藏"}
+                </button>
+                <button type="button" class="btn-sm" data-action="memo" data-id="${escapeHtml(item.id)}">
+                  ${memo && (memo.stage || memo.text) ? "修改备忘" : "+ 进度/备忘"}
+                </button>
+              </div>
+              <a class="btn-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">官网直达 ↗</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderExcluded() {
+      const q = state.excludedSearch.trim().toLowerCase();
+      const items = (state.data.excluded_student_only || []).filter(item => {
+        if (!q) return true;
+        return (item.title + " " + item.reason).toLowerCase().includes(q);
+      });
+      const container = document.getElementById("excluded-container");
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">没有匹配的避坑条目。</div>`;
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="excluded-item">
+          <div class="excluded-name">${escapeHtml(item.title)}</div>
+          <div class="excluded-reason">${escapeHtml(item.reason)}</div>
+          <div class="excluded-link">
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">核实来源官网 ↗</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function syncFilterControls() {
+      document.getElementById("search-input").value = state.search;
+      document.getElementById("filter-category").value = state.category;
+      document.getElementById("filter-eligibility").value = state.eligibility;
+      document.getElementById("filter-fee").value = state.fee;
+      document.getElementById("filter-domain").value = state.domain;
+      document.getElementById("sort-by").value = state.sortBy;
+      document.getElementById("btn-only-fav").classList.toggle("active", state.onlyFav);
+      document.querySelectorAll("#status-pills .pill-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.status === state.status);
+      });
+    }
+
+    function renderAll() {
+      renderStats();
+      syncFilterControls();
+      renderCards();
+      renderExcluded();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.getElementById("view-list").classList.toggle("hidden", tab !== "list");
+      document.getElementById("view-excluded").classList.toggle("hidden", tab !== "excluded");
+      document.getElementById("view-guide").classList.toggle("hidden", tab !== "guide");
+    }
+
+    function openMemoModal(id) {
+      const item = (state.data.competitions || []).find(x => x.id === id);
+      if (!item) return;
+      state.editingId = id;
+      const existing = state.userStore.memos[id] || { stage: "", text: "" };
+      document.getElementById("memo-modal-title").textContent = `个人备忘：${item.title}`;
+      document.getElementById("memo-stage").value = existing.stage || "";
+      document.getElementById("memo-text").value = existing.text || "";
+      document.getElementById("memo-modal").classList.add("open");
+    }
+
+    function closeMemoModal() {
+      state.editingId = null;
+      document.getElementById("memo-modal").classList.remove("open");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentCsv() {
+      const list = getFilteredCompetitions();
+      const headers = ["状态", "类别", "比赛名称", "主办平台", "所属领域", "开始时间", "结束时间", "身份门槛", "报名费用", "奖金情况", "组队要求", "参赛要求", "官网链接"];
+      const escapeCsv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = list.map(x => [
+        x.status, x.category, x.title, x.platform, x.domain,
+        x.start_date, x.end_date, x.eligibility_type, x.fee,
+        x.prize, x.team_size, x.eligibility, x.url
+      ].map(escapeCsv).join(","));
+      const csv = "\uFEFF" + [headers.map(escapeCsv).join(","), ...rows].join("\n");
+      downloadFile("social_modeling_competitions.csv", csv, "text/csv;charset=utf-8;");
+      showToast(`已导出 ${list.length} 条赛事 CSV`);
+    }
+
+    async function tryLoadHostedJson() {
+      if (!window.location || !/^https?:$/.test(window.location.protocol)) return;
+      if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") return;
+      try {
+        const resp = await fetch("./data/competitions.json", { cache: "no-cache" });
+        if (!resp.ok) return;
+        const json = await resp.json();
+        if (json && Array.isArray(json.competitions) && json.competitions.length > 0) {
+          state.data = json;
+          populateDomainOptions();
+          renderAll();
+        }
+      } catch (_) {}
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll(".kpi-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.kpi;
+          if (k === "favorites") {
+            state.onlyFav = !state.onlyFav;
+          } else {
+            state.onlyFav = false;
+            state.status = (state.status === k) ? "全部" : k;
+          }
+          renderAll();
+        });
+      });
+
+      document.getElementById("search-input").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderCards();
+      });
+
+      document.querySelectorAll("#status-pills .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.status = btn.dataset.status;
+          renderAll();
+        });
+      });
+
+      document.getElementById("filter-category").addEventListener("change", e => {
+        state.category = e.target.value;
+        renderCards();
+      });
+      document.getElementById("filter-eligibility").addEventListener("change", e => {
+        state.eligibility = e.target.value;
+        renderCards();
+      });
+      document.getElementById("filter-fee").addEventListener("change", e => {
+        state.fee = e.target.value;
+        renderCards();
+      });
+      document.getElementById("filter-domain").addEventListener("change", e => {
+        state.domain = e.target.value;
+        renderCards();
+      });
+      document.getElementById("sort-by").addEventListener("change", e => {
+        state.sortBy = e.target.value;
+        renderCards();
+      });
+
+      document.getElementById("btn-only-fav").addEventListener("click", () => {
+        state.onlyFav = !state.onlyFav;
+        renderAll();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.search = "";
+        state.status = "全部";
+        state.category = "全部";
+        state.eligibility = "全部";
+        state.fee = "全部";
+        state.domain = "全部";
+        state.sortBy = "status";
+        state.onlyFav = false;
+        renderAll();
+        showToast("已重置全部筛选");
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", exportCurrentCsv);
+
+      document.getElementById("btn-export-fav").addEventListener("click", () => {
+        downloadFile(
+          "social_modeling_favorites_backup.json",
+          JSON.stringify(state.userStore, null, 2),
+          "application/json;charset=utf-8;"
+        );
+        showToast("已导出收藏与备忘备份");
+      });
+
+      document.getElementById("btn-import-json").addEventListener("click", () => {
+        document.getElementById("file-json-input").click();
+      });
+
+      document.getElementById("file-json-input").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            if (Array.isArray(parsed.competitions)) {
+              state.data = parsed;
+              populateDomainOptions();
+              renderAll();
+              showToast(`已载入 ${parsed.competitions.length} 条赛事数据`);
+            } else if (parsed.favorites || parsed.memos) {
+              state.userStore.favorites = parsed.favorites || {};
+              state.userStore.memos = parsed.memos || {};
+              saveUserStore();
+              renderAll();
+              showToast("已恢复收藏与备忘备份");
+            } else {
+              showToast("JSON 格式不匹配，需包含 competitions 数组");
+            }
+          } catch (_) {
+            showToast("JSON 解析失败，请检查文件格式");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      document.getElementById("cards-container").addEventListener("click", e => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === "fav") {
+          if (state.userStore.favorites[id]) {
+            delete state.userStore.favorites[id];
+            showToast("已取消收藏");
+          } else {
+            state.userStore.favorites[id] = true;
+            showToast("已加入收藏");
+          }
+          saveUserStore();
+          renderAll();
+        } else if (action === "memo") {
+          openMemoModal(id);
+        }
+      });
+
+      document.getElementById("excluded-search").addEventListener("input", e => {
+        state.excludedSearch = e.target.value;
+        renderExcluded();
+      });
+
+      document.getElementById("memo-cancel").addEventListener("click", closeMemoModal);
+      document.getElementById("memo-modal").addEventListener("click", e => {
+        if (e.target.id === "memo-modal") closeMemoModal();
+      });
+      document.getElementById("memo-save").addEventListener("click", () => {
+        if (!state.editingId) return;
+        const stage = document.getElementById("memo-stage").value;
+        const text = document.getElementById("memo-text").value.trim();
+        if (!stage && !text) {
+          delete state.userStore.memos[state.editingId];
+        } else {
+          state.userStore.memos[state.editingId] = { stage, text };
+        }
+        saveUserStore();
+        closeMemoModal();
+        renderAll();
+        showToast("已保存个人备忘");
+      });
+    }
+
+    loadUserStore();
+    populateDomainOptions();
+    bindEvents();
+    renderAll();
+    tryLoadHostedJson();
+  </script>
+</body>
+</html>

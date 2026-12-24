@@ -1,0 +1,96 @@
+{
+  "platforms": [
+    {
+      "id": "tianchi",
+      "name": "阿里云天池",
+      "enabled": true,
+      "list_page_url": "https://tianchi.aliyun.com/competition/algorithmList",
+      "api_url": "",
+      "method": "GET",
+      "headers": {
+        "Referer": "https://tianchi.aliyun.com/competition/algorithmList"
+      },
+      "notes": "天池公开列表页走 proxy/api JSON 接口；用浏览器 F12 -> Network -> Fetch/XHR 抓取列表请求 URL 填入 api_url 即可启用自动抓取。"
+    },
+    {
+      "id": "datafountain",
+      "name": "DataFountain",
+      "enabled": true,
+      "list_page_url": "https://www.datafountain.cn/competitions",
+      "api_url": "",
+      "method": "GET",
+      "headers": {
+        "Referer": "https://www.datafountain.cn/competitions"
+      },
+      "notes": "用浏览器 F12 抓包列表接口 URL 填入 api_url 即可启用；脚本会自动过滤学生专场并保留历史降级数据。"
+    },
+    {
+      "id": "heywhale",
+      "name": "和鲸社区（Heywhale）",
+      "enabled": true,
+      "list_page_url": "https://www.heywhale.com/home/competition",
+      "api_url": "",
+      "method": "GET",
+      "headers": {
+        "Referer": "https://www.heywhale.com/home/competition"
+      },
+      "notes": "用浏览器 F12 抓包列表接口 URL 填入 api_url 即可启用。"
+    },
+    {
+      "id": "iflytek",
+      "name": "科大讯飞 AI 开发者大赛",
+      "enabled": true,
+      "list_page_url": "https://challenge.xfyun.cn/",
+      "api_url": "",
+      "method": "GET",
+      "headers": {
+        "Referer": "https://challenge.xfyun.cn/"
+      },
+      "notes": "注意：讯飞主站算法赛面向社会，但“星火杯”等子项仅限在校生，脚本会自动按负向词过滤。"
+    },
+    {
+      "id": "aistudio",
+      "name": "百度 AI Studio",
+      "enabled": true,
+      "list_page_url": "https://aistudio.baidu.com/competition",
+      "api_url": "",
+      "method": "GET",
+      "headers": {
+        "Referer": "https://aistudio.baidu.com/competition"
+      },
+      "notes": "用浏览器 F12 抓包列表接口 URL 填入 api_url 即可启用。"
+    }
+  ],
+  "eligibility_rules": {
+    "open_all_keywords": [
+      "全社会开放",
+      "面向全社会",
+      "不限年龄",
+      "不限身份",
+      "社会人士",
+      "社会工作者",
+      "在职人员",
+      "企业从业人员",
+      "个人开发者",
+      "数学建模爱好者",
+      "高校毕业生"
+    ],
+    "unit_required_keywords": [
+      "独立法人资格",
+      "以单位名义",
+      "不支持个人报名",
+      "企事业单位"
+    ],
+    "student_only_keywords": [
+      "仅限在校",
+      "全日制在校",
+      "仅限高校学生",
+      "仅限大学生",
+      "学信网",
+      "中国软件杯",
+      "星火杯",
+      "高教社杯",
+      "泰迪杯"
+    ]
+  }
+}
