@@ -10,7 +10,7 @@
       "headers": {
         "Referer": "https://tianchi.aliyun.com/competition/algorithmList"
       },
-      "notes": "已接入天池公开列表 API（支持自动分页拉取前3页活跃赛题，过滤已结束赛题与高校限定赛题）。"
+      "notes": "已接入天池公开列表 API（自动分页拉取前3页活跃赛题，过滤已结束赛题与高校限定赛题）。"
     },
     {
       "id": "datafountain",
@@ -22,19 +22,19 @@
       "headers": {
         "Referer": "https://www.datafountain.cn/competitions"
       },
-      "notes": "用浏览器 F12 抓包列表接口 URL 填入 api_url 即可启用；脚本会自动过滤学生专场并保留历史降级数据。"
+      "notes": "用浏览器 F12 抓包列表接口 URL 填入 api_url 即可启用。"
     },
     {
       "id": "heywhale",
       "name": "和鲸社区（Heywhale）",
       "enabled": true,
       "list_page_url": "https://www.heywhale.com/home/competition",
-      "api_url": "",
+      "api_url": "https://www.heywhale.com/v2/api/competitionsCommunity?perPage=12&page=1&CompetitionEventType=1",
       "method": "GET",
       "headers": {
         "Referer": "https://www.heywhale.com/home/competition"
       },
-      "notes": "用浏览器 F12 抓包列表接口 URL 填入 api_url 即可启用。"
+      "notes": "已接入和鲸社区公开列表 API（自动分页拉取前2页活跃赛题，过滤已结束及高校限定赛题）。"
     },
     {
       "id": "iflytek",
@@ -46,7 +46,7 @@
       "headers": {
         "Referer": "https://challenge.xfyun.cn/"
       },
-      "notes": "注意：讯飞主站算法赛面向社会，但“星火杯”等子项仅限在校生，脚本会自动按负向词过滤。"
+      "notes": "注意：讯飞主站算法赛面向社会，但“星火杯”等子项仅限在校生。"
     },
     {
       "id": "aistudio",
