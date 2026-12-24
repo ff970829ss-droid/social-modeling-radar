@@ -5,13 +5,12 @@
       "name": "阿里云天池",
       "enabled": true,
       "list_page_url": "https://tianchi.aliyun.com/competition/algorithmList",
-      "api_url": ""api_url": "https://tianchi.aliyun.com/v3/proxy/competition/api/race/page?visualTab=2&raceName=&pageNum=1&isActive=",
-",
+      "api_url": "https://tianchi.aliyun.com/v3/proxy/competition/api/race/page?visualTab=2&raceName=&pageNum=1&isActive=",
       "method": "GET",
       "headers": {
         "Referer": "https://tianchi.aliyun.com/competition/algorithmList"
       },
-      "notes": "天池公开列表页走 proxy/api JSON 接口；用浏览器 F12 -> Network -> Fetch/XHR 抓取列表请求 URL 填入 api_url 即可启用自动抓取。"
+      "notes": "已接入天池公开列表 API（支持自动分页拉取前3页活跃赛题，过滤已结束赛题与高校限定赛题）。"
     },
     {
       "id": "datafountain",
