@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
 社会人员数据建模比赛自动抓取与合并脚本（Option B）
-已接入阿里云天池真实公开列表 JSON 接口，其他平台留出 api_url 配置槽位。
+已接入真实公开 JSON 接口：
+1. 阿里云天池（Tianchi）
+2. 和鲸社区（Heywhale）
+其他平台在 config/sources.json 中留出 api_url 配置槽位。
 """
 
 from __future__ import annotations
@@ -80,7 +83,14 @@ def classify_eligibility(text: str, rules: dict[str, list[str]]) -> tuple[str, s
 def parse_iso_date(value: str) -> datetime | None:
     if not value:
         return None
-    m = re.search(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", value)
+    s = str(value).strip()
+    if s.endswith("Z"):
+        try:
+            dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            return dt.astimezone(BEIJING_TZ)
+        except ValueError:
+            pass
+    m = re.search(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})", s)
     if not m:
         return None
     try:
@@ -163,12 +173,7 @@ def map_tianchi_record(
         prize_text = "官网未明确说明"
 
     tags = raw.get("tagsList") or []
-    domain_tags = []
-    for t in tags:
-        if isinstance(t, dict):
-            tn = str(t.get("tagName") or "").strip()
-            if tn:
-                domain_tags.append(tn)
+    domain_tags = [str(t.get("tagName") or "").strip() for t in tags if isinstance(t, dict) and t.get("tagName")]
     domain_text = " / ".join(domain_tags[:3]) if domain_tags else "算法与数据科学"
 
     refer_url = str(raw.get("referUrl") or "").strip()
@@ -205,14 +210,86 @@ def map_tianchi_record(
     }
 
 
+def map_heywhale_record(
+    raw: dict[str, Any],
+    rules: dict[str, list[str]],
+    today: datetime,
+) -> dict[str, Any] | None:
+    title = str(raw.get("Name") or "").strip()
+    cid = str(raw.get("_id") or raw.get("id") or "").strip()
+    if not title or not cid:
+        return None
+
+    start_dt = parse_iso_date(str(raw.get("StartDate") or ""))
+    end_dt = parse_iso_date(str(raw.get("EndDate") or ""))
+    if end_dt and end_dt.date() < today.date():
+        return None
+
+    desc = str(raw.get("ShortDescription") or "").strip()
+    award = str(raw.get("DisplayLabel") or raw.get("Award") or "").strip()
+    elig_type, reason = classify_eligibility(f"{title} {desc} {award}", rules)
+    if elig_type == "student_only":
+        return None
+
+    student_extra = ("高校", "大学生", "研究生", "本科生", "在校生", "高中生", "中学生")
+    if any(k in title for k in student_extra) and "全社会" not in desc:
+        return None
+
+    raw_tags = raw.get("Tags") or raw.get("Fields") or []
+    domain_tags = []
+    for t in raw_tags:
+        if isinstance(t, str) and t.strip():
+            domain_tags.append(t.strip())
+        elif isinstance(t, dict):
+            tn = str(t.get("name") or t.get("Name") or "").strip()
+            if tn:
+                domain_tags.append(tn)
+    domain_text = " / ".join(domain_tags[:3]) if domain_tags else "算法与数据科学"
+
+    landing = str(raw.get("LandingUrl") or "").strip()
+    url = landing if landing.startswith("http") else f"https://www.heywhale.com/home/competition/{cid}/content"
+
+    start_date = start_dt.strftime("%Y-%m-%d") if start_dt else "官网未明确说明"
+    end_date = end_dt.strftime("%Y-%m-%d") if end_dt else "官网未明确说明"
+    sort_deadline = end_dt.strftime("%Y-%m-%d") if end_dt else "9999-12-31"
+    status = "即将开始" if (start_dt and start_dt.date() > today.date()) else "正在报名"
+
+    users_num = raw.get("UsersNumber")
+    user_note = f"当前参与人数：{users_num}；" if isinstance(users_num, int) and users_num > 0 else ""
+
+    return {
+        "id": f"heywhale-{cid[:12]}",
+        "title": title,
+        "platform": "和鲸社区（Heywhale）",
+        "category": "算法与数据科学",
+        "domain": domain_text,
+        "status": status,
+        "start_date": start_date,
+        "end_date": end_date,
+        "sort_deadline": sort_deadline,
+        "recurrence": "和鲸平台自动抓取",
+        "eligibility": (desc[:110] + "…") if len(desc) > 110 else (desc or f"自动抓取初筛（{reason}），报名前请以官网详情页为准。"),
+        "eligibility_type": elig_type if elig_type != "待人工复核" else "个人可直接报名",
+        "fee": "官网未明确说明",
+        "fee_type": "官网未明示",
+        "prize": award or "官网未明确说明",
+        "team_size": "官网未明确说明",
+        "url": url,
+        "notes": f"{user_note}由和鲸公开列表接口自动抓取（{reason}），报名前请核对官网参赛对象说明。",
+    }
+
+
 def map_raw_record(
     raw: dict[str, Any],
     platform_cfg: dict[str, Any],
     rules: dict[str, list[str]],
     today: datetime,
 ) -> dict[str, Any] | None:
-    if platform_cfg.get("id") == "tianchi":
+    pid = platform_cfg.get("id")
+    if pid == "tianchi":
         return map_tianchi_record(raw, rules, today)
+    if pid == "heywhale":
+        return map_heywhale_record(raw, rules, today)
 
     title = str(raw.get("title") or raw.get("name") or raw.get("raceName") or "").strip()
     url = str(raw.get("url") or raw.get("link") or raw.get("detailUrl") or "").strip()
@@ -232,7 +309,7 @@ def map_raw_record(
     end_dt = parse_iso_date(end_date)
 
     return {
-        "id": f"auto-{platform_cfg['id']}-{abs(hash(normalize_url(url))) % 1000000}",
+        "id": f"auto-{pid}-{abs(hash(normalize_url(url))) % 1000000}",
         "title": title,
         "platform": platform_cfg["name"],
         "category": "算法与数据科学",
@@ -253,26 +330,28 @@ def map_raw_record(
     }
 
 
-def fetch_tianchi_pages(
+def fetch_paginated(
     platform_cfg: dict[str, Any],
     rules: dict[str, list[str]],
     today: datetime,
     headers: dict[str, str],
+    page_param: str,
+    max_pages: int,
 ) -> list[dict[str, Any]]:
     base_url = platform_cfg["api_url"]
     results: list[dict[str, Any]] = []
-    for page in range(1, 4):
-        page_url = re.sub(r"pageNum=\d+", f"pageNum={page}", base_url)
-        if "pageNum=" not in page_url:
+    for page in range(1, max_pages + 1):
+        page_url = re.sub(rf"{page_param}=\d+", f"{page_param}={page}", base_url)
+        if f"{page_param}=" not in page_url:
             sep = "&" if "?" in page_url else "?"
-            page_url = f"{page_url}{sep}pageNum={page}"
+            page_url = f"{page_url}{sep}{page_param}={page}"
         resp = requests.get(page_url, headers=headers, timeout=20)
         resp.raise_for_status()
         raw_items = extract_items_from_payload(resp.json())
         if not raw_items:
             break
         for raw in raw_items:
-            item = map_tianchi_record(raw, rules, today)
+            item = map_raw_record(raw, platform_cfg, rules, today)
             if item:
                 results.append(item)
         time.sleep(1)
@@ -305,7 +384,9 @@ def fetch_platform(
     for attempt in range(1, 4):
         try:
             if pid == "tianchi":
-                mapped = fetch_tianchi_pages(platform_cfg, rules, today, headers)
+                mapped = fetch_paginated(platform_cfg, rules, today, headers, "pageNum", 3)
+            elif pid == "heywhale":
+                mapped = fetch_paginated(platform_cfg, rules, today, headers, "page", 2)
             else:
                 resp = requests.request(
                     method=platform_cfg.get("method", "GET"),
